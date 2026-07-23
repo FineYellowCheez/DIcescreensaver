@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinite Dice Animation</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f4f4f4;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+
+/* =========================================
+   DIE
+========================================= */
+
+.die {
+    width: 190px;
+    height: 190px;
+    position: relative;
+    background: #222;
+    border-radius: 38px;
+    box-shadow:
+        0 20px 40px rgba(0,0,0,.15),
+        inset 0 2px 0 rgba(255,255,255,.08);
+    overflow: hidden;
+
+    /* IMPORTANT:
+       The die itself never receives movement
+       animations. Only visual effects are used.
+    */
+}
+
+/* =========================================
+   SETTINGS BUTTON
+========================================= */
+
+.settings-button {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+
+    width: 38px;
+    height: 38px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: rgba(34,34,34,.9);
+    color: white;
+
+    font-size: 20px;
+    cursor: pointer;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    z-index: 100;
+
+    transition:
+        transform .2s ease,
+        background .2s ease;
+}
+
+.settings-button:hover {
+    transform: rotate(30deg);
+    background: #333;
+}
+
+/* =========================================
+   SETTINGS PANEL
+========================================= */
+
+.settings-panel {
+    position: fixed;
+    top: 65px;
+    right: 18px;
+
+    width: 245px;
+
+    padding: 18px;
+
+    background: rgba(255,255,255,.97);
+
+    border-radius: 16px;
+
+    box-shadow:
+        0 12px 35px rgba(0,0,0,.18);
+
+    z-index: 99;
+
+    opacity: 0;
+    pointer-events: none;
+
+    transform:
+        translateY(-8px)
+        scale(.96);
+
+    transition:
+        opacity .2s ease,
+        transform .2s ease;
+}
+
+.settings-panel.open {
+    opacity: 1;
+    pointer-events: auto;
+
+    transform:
+        translateY(0)
+        scale(1);
+}
+
+.settings-title {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 16px;
+}
+
+.setting-row {
+    margin-bottom: 18px;
+}
+
+.setting-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.speed-value {
+    font-weight: bold;
+}
+
+/* =========================================
+   SPEED SLIDER
+========================================= */
+
+.speed-slider {
+    width: 100%;
+    cursor: pointer;
+}
+
+/* =========================================
+   TOGGLE
+========================================= */
+
+.toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.toggle {
+    position: relative;
+
+    width: 46px;
+    height: 26px;
+
+    cursor: pointer;
+}
+
+.toggle input {
+    display: none;
+}
+
+.toggle-track {
+    position: absolute;
+    inset: 0;
+
+    background: #ccc;
+
+    border-radius: 20px;
+
+    transition: background .2s ease;
+}
+
+.toggle-track::after {
+    content: "";
+
+    position: absolute;
+
+    width: 20px;
+    height: 20px;
+
+    top: 3px;
+    left: 3px;
+
+    background: white;
+
+    border-radius: 50%;
+
+    box-shadow:
+        0 2px 5px rgba(0,0,0,.2);
+
+    transition:
+        transform .2s ease;
+}
+
+.toggle input:checked + .toggle-track {
+    background: #222;
+}
+
+.toggle input:checked + .toggle-track::after {
+    transform: translateX(20px);
+}
+
+/* =========================================
+   PIPS
+========================================= */
+
+.pip {
+    position: absolute;
+
+    width: 27px;
+    height: 27px;
+
+    border-radius: 50%;
+
+    background: white;
+
+    left: 50%;
+    top: 50%;
+
+    opacity: 1;
+
+    transform:
+        translate(-50%,-50%)
+        scale(1);
+
+    transition:
+        left .35s cubic-bezier(.2,.8,.2,1),
+        top .35s cubic-bezier(.2,.8,.2,1),
+        transform .25s ease,
+        opacity .25s ease,
+        background .25s ease,
+        box-shadow .25s ease;
+}
+
+/* =========================================
+   PIP EFFECTS
+========================================= */
+
+.pulse {
+    animation: pulse .45s ease both;
+}
+
+@keyframes pulse {
+    0%,100% {
+        transform: translate(-50%,-50%) scale(1);
+    }
+    50% {
+        transform: translate(-50%,-50%) scale(1.45);
+    }
+}
+
+.ripple {
+    animation: ripple .45s ease both;
+}
+
+@keyframes ripple {
+    0% {
+        transform: translate(-50%,-50%) scale(1);
+        box-shadow: 0 0 0 rgba(255,255,255,0);
+    }
+
+    50% {
+        transform: translate(-50%,-50%) scale(1.35);
+        box-shadow: 0 0 22px rgba(255,255,255,.9);
+    }
+
+    100% {
+        transform: translate(-50%,-50%) scale(1);
+        box-shadow: 0 0 0 rgba(255,255,255,0);
+    }
+}
+
+.bumpHit {
+    animation: bumpHit .35s ease both;
+}
+
+@keyframes bumpHit {
+    0% {
+        transform: translate(-50%,-50%) scale(1);
+    }
+
+    35% {
+        transform: translate(-50%,-50%) scale(1.3,.75);
+    }
+
+    65% {
+        transform: translate(-50%,-50%) scale(.85,1.15);
+    }
+
+    100% {
+        transform: translate(-50%,-50%) scale(1);
+    }
+}
+
+/* =========================================
+   DIE VISUAL EFFECTS
+   These never move the die itself.
+========================================= */
+
+.dieFlash {
+    animation: dieFlash .4s ease both;
+}
+
+@keyframes dieFlash {
+    0%,100% {
+        filter: brightness(1);
+    }
+
+    50% {
+        filter: brightness(1.7);
+    }
+}
+
+.dieGlow {
+    animation: dieGlow .6s ease both;
+}
+
+@keyframes dieGlow {
+    0%,100% {
+        box-shadow:
+            0 20px 40px rgba(0,0,0,.15),
+            inset 0 2px 0 rgba(255,255,255,.08);
+    }
+
+    50% {
+        box-shadow:
+            0 20px 40px rgba(0,0,0,.15),
+            0 0 40px rgba(255,255,255,.55),
+            inset 0 2px 0 rgba(255,255,255,.08);
+    }
+}
+
+.glitch {
+    animation: glitch .45s ease both;
+}
+
+@keyframes glitch {
+    0%,100% {
+        filter: none;
+    }
+
+    25% {
+        filter: brightness(1.5) contrast(1.3);
+    }
+
+    50% {
+        filter: brightness(.7);
+    }
+
+    75% {
+        filter: brightness(1.4);
+    }
+}
+
+/* =========================================
+   OVERDRIVE
+========================================= */
+
+.overdrive-pip {
+    animation:
+        overdrivePulse .16s ease-in-out infinite alternate;
+}
+
+@keyframes overdrivePulse {
+    from {
+        transform:
+            translate(-50%,-50%)
+            scale(.85);
+    }
+
+    to {
+        transform:
+            translate(-50%,-50%)
+            scale(1.2);
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- SETTINGS BUTTON -->
+
+<button
+class="settings-button"
+id="settingsButton"
+aria-label="Settings"
+
+>
+
+```
+⚙
+```
+
+</button>
+
+<!-- SETTINGS PANEL -->
+
+<div
+    class="settings-panel"
+    id="settingsPanel"
+>
+
+```
+<div class="settings-title">
+    Animation Settings
+</div>
+
+<div class="setting-row">
+
+    <div class="setting-label">
+
+        <span>Speed</span>
+
+        <span
+            class="speed-value"
+            id="speedValue"
+        >
+            100%
+        </span>
+
+    </div>
+
+    <input
+        class="speed-slider"
+        id="speedSlider"
+        type="range"
+        min="50"
+        max="150"
+        value="100"
+    >
+
+</div>
+
+
+<div class="setting-row toggle-row">
+
+    <span>
+        Allow Overdrive
+    </span>
+
+    <label class="toggle">
+
+        <input
+            type="checkbox"
+            id="overdriveToggle"
+            checked
+        >
+
+        <span class="toggle-track"></span>
+
+    </label>
+
+</div>
+```
+
+</div>
+
+<!-- DIE -->
+
+<div
+    class="die"
+    id="die"
+></div>
+
+<script>
+
+/* =========================================
+   BASIC SETUP
+========================================= */
+
+const die =
+    document.getElementById("die");
+
+const settingsButton =
+    document.getElementById("settingsButton");
+
+const settingsPanel =
+    document.getElementById("settingsPanel");
+
+const speedSlider =
+    document.getElementById("speedSlider");
+
+const speedValue =
+    document.getElementById("speedValue");
+
+const overdriveToggle =
+    document.getElementById("overdriveToggle");
+
+
+let pips = [];
+
+let currentFace = 5;
+
+let busy = false;
+
+
+/* =========================================
+   SETTINGS
+========================================= */
+
+settingsButton.addEventListener(
+    "click",
+    () => {
+
+        settingsPanel.classList.toggle(
+            "open"
+        );
+
+    }
+);
+
+
+/* Close settings when clicking elsewhere */
+
+document.addEventListener(
+    "click",
+    event => {
+
+        if(
+            !settingsPanel.contains(event.target) &&
+            !settingsButton.contains(event.target)
+        ) {
+
+            settingsPanel.classList.remove(
+                "open"
+            );
+
+        }
+
+    }
+);
+
+
+/* =========================================
+   SPEED
+========================================= */
+
+speedSlider.addEventListener(
+    "input",
+    () => {
+
+        speedValue.textContent =
+            speedSlider.value + "%";
+
+    }
+);
+
+
+/*
+    IMPORTANT:
+
+    This function is used for all timing.
+
+    100% = normal speed
+    50%  = slower
+    150% = faster
+
+    Overdrive does NOT change this value.
+*/
+
+function speedTime(ms) {
+
+    const speed =
+        Number(speedSlider.value) / 100;
+
+    return ms / speed;
+
+}
+
+
+/* =========================================
+   WAIT
+========================================= */
+
+function wait(ms) {
+
+    return new Promise(
+        resolve =>
+            setTimeout(
+                resolve,
+                speedTime(ms)
+            )
+    );
+
+}
+
+
+/* =========================================
+   POSITIONS
+========================================= */
+
+const positions = {
+
+    TL:{x:25,y:25},
+    TC:{x:50,y:25},
+    TR:{x:75,y:25},
+
+    ML:{x:25,y:50},
+    C:{x:50,y:50},
+    MR:{x:75,y:50},
+
+    BL:{x:25,y:75},
+    BC:{x:50,y:75},
+    BR:{x:75,y:75}
+
+};
+
+
+/* =========================================
+   DICE FACES
+========================================= */
+
+const faces = {
+
+    1:["C"],
+
+    2:[
+        "TL",
+        "BR"
+    ],
+
+    3:[
+        "TL",
+        "C",
+        "BR"
+    ],
+
+    4:[
+        "TL",
+        "TR",
+        "BL",
+        "BR"
+    ],
+
+    5:[
+        "TL",
+        "TR",
+        "C",
+        "BL",
+        "BR"
+    ],
+
+    6:[
+        "TL",
+        "TR",
+        "ML",
+        "MR",
+        "BL",
+        "BR"
+    ]
+
+};
+
+
+/* =========================================
+   RANDOM
+========================================= */
+
+function randomInt(
+    min,
+    max
+) {
+
+    return Math.floor(
+        Math.random() *
+        (max-min+1)
+        +
+        min
+    );
+
+}
+
+
+function chance(
+    probability
+) {
+
+    return Math.random()
+        < probability;
+
+}
+
+
+/* =========================================
+   DIFFERENT FACE
+========================================= */
+
+function getDifferentFace() {
+
+    let next;
+
+    do {
+
+        next =
+            randomInt(
+                1,
+                6
+            );
+
+    } while(
+        next === currentFace
+    );
+
+    return next;
+
+}
+
+
+/* =========================================
+   CREATE PIP
+========================================= */
+
+function createPip() {
+
+    const pip =
+        document.createElement(
+            "div"
+        );
+
+    pip.className =
+        "pip";
+
+    pip.style.left =
+        "50%";
+
+    pip.style.top =
+        "50%";
+
+    pip.style.opacity =
+        "1";
+
+    pip.style.transform =
+        "translate(-50%,-50%) scale(1)";
+
+    die.appendChild(
+        pip
+    );
+
+    pips.push(
+        pip
+    );
+
+    return pip;
+
+}
+
+
+/* =========================================
+   MOVE PIP
+========================================= */
+
+function movePip(
+    pip,
+    name
+) {
+
+    const pos =
+        positions[name];
+
+    if(!pos) return;
+
+    pip.style.left =
+        pos.x + "%";
+
+    pip.style.top =
+        pos.y + "%";
+
+}
+
+
+/* =========================================
+   RESET PIP
+========================================= */
+
+function resetPip(
+    pip
+) {
+
+    pip.className =
+        "pip";
+
+    pip.style.background =
+        "white";
+
+    pip.style.boxShadow =
+        "none";
+
+    pip.style.opacity =
+        "1";
+
+    pip.style.transform =
+        "translate(-50%,-50%) scale(1)";
+
+}
+
+
+/* =========================================
+   ADJUST PIP COUNT
+========================================= */
+
+async function adjustPipCount(
+    count
+) {
+
+    count =
+        Math.max(
+            1,
+            count
+        );
+
+
+    while(
+        pips.length < count
+    ) {
+
+        const pip =
+            createPip();
+
+        pip.style.opacity =
+            "0";
+
+        pip.style.transform =
+            "translate(-50%,-50%) scale(.2)";
+
+
+        await wait(
+            50
+        );
+
+
+        pip.style.opacity =
+            "1";
+
+        pip.style.transform =
+            "translate(-50%,-50%) scale(1)";
+
+
+        await wait(
+            80
+        );
+
+    }
+
+
+    while(
+        pips.length > count
+    ) {
+
+        const pip =
+            pips[
+                pips.length-1
+            ];
+
+
+        pip.style.opacity =
+            "0";
+
+        pip.style.transform =
+            "translate(-50%,-50%) scale(.1)";
+
+
+        await wait(
+            150
+        );
+
+
+        if(
+            pip.parentNode
+        ) {
+
+            pip.parentNode.removeChild(
+                pip
+            );
+
+        }
+
+
+        pips =
+            pips.filter(
+                p =>
+                    p !== pip
+            );
+
+    }
+
+}
+
+
+/* =========================================
+   FORM FACE
+========================================= */
+
+async function formFace(
+    faceNumber
+) {
+
+    const targets =
+        faces[
+            faceNumber
+        ];
+
+    if(!targets) return;
+
+
+    await adjustPipCount(
+        targets.length
+    );
+
+
+    const style =
+        randomInt(
+            1,
+            5
+        );
+
+
+    pips.forEach(
+        pip =>
+            resetPip(
+                pip
+            )
+    );
+
+
+    if(style === 1) {
+
+        pips.forEach(
+            (
+                pip,
+                i
+            ) => {
+
+                movePip(
+                    pip,
+                    targets[i]
+                );
+
+            }
+        );
+
+
+        await wait(
+            360
+        );
+
+    }
+
+
+    else if(style === 2) {
+
+        for(
+            let i=0;
+            i<pips.length;
+            i++
+        ) {
+
+            movePip(
+                pips[i],
+                targets[i]
+            );
+
+            await wait(
+                55
+            );
+
+        }
+
+        await wait(
+            180
+        );
+
+    }
+
+
+    else if(style === 3) {
+
+        for(
+            let i=pips.length-1;
+            i>=0;
+            i--
+        ) {
+
+            movePip(
+                pips[i],
+                targets[i]
+            );
+
+            await wait(
+                55
+            );
+
+        }
+
+        await wait(
+            180
+        );
+
+    }
+
+
+    else if(style === 4) {
+
+        pips.forEach(
+            pip => {
+
+                pip.style.left =
+                    "50%";
+
+                pip.style.top =
+                    "50%";
+
+                pip.style.transform =
+                    "translate(-50%,-50%) scale(.45)";
+
+            }
+        );
+
+
+        await wait(
+            180
+        );
+
+
+        pips.forEach(
+            (
+                pip,
+                i
+            ) => {
+
+                pip.style.transform =
+                    "translate(-50%,-50%) scale(1)";
+
+                movePip(
+                    pip,
+                    targets[i]
+                );
+
+            }
+        );
+
+
+        await wait(
+            400
+        );
+
+    }
+
+
+    else {
+
+        pips.forEach(
+            (
+                pip,
+                i
+            ) => {
+
+                pip.style.left =
+                    randomInt(
+                        20,
+                        80
+                    ) + "%";
+
+                pip.style.top =
+                    randomInt(
+                        20,
+                        80
+                    ) + "%";
+
+            }
+        );
+
+
+        await wait(
+            160
+        );
+
+
+        pips.forEach(
+            (
+                pip,
+                i
+            ) => {
+
+                movePip(
+                    pip,
+                    targets[i]
+                );
+
+            }
+        );
+
+
+        await wait(
+            400
+        );
+
+    }
+
+
+    currentFace =
+        faceNumber;
+
+}
+
+
+/* =========================================
+   SINGLE COLOR CHANGE
+========================================= */
+
+async function singleColorChange() {
+
+    if(
+        !pips.length
+    ) return;
+
+
+    const colors = [
+
+        "#ff4757",
+        "#2ed573",
+        "#1e90ff",
+        "#ffa502",
+        "#a55eea",
+        "#00d2d3"
+
+    ];
+
+
+    const pip =
+        pips[
+            randomInt(
+                0,
+                pips.length-1
+            )
+        ];
+
+
+    const color =
+        colors[
+            randomInt(
+                0,
+                colors.length-1
+            )
+        ];
+
+
+    pip.style.background =
+        color;
+
+    pip.style.boxShadow =
+        "0 0 25px " + color;
+
+    pip.style.transform =
+        "translate(-50%,-50%) scale(1.3)";
+
+
+    await wait(
+        450
+    );
+
+
+    resetPip(
+        pip
+    );
+
+
+    await wait(
+        150
+    );
+
+}
+
+
+/* =========================================
+   ZIPPER
+========================================= */
+
+async function zipper() {
+
+    if(
+        pips.length !== 6
+    ) return;
+
+
+    const left = [
+
+        pips[0],
+        pips[2],
+        pips[4]
+
+    ];
+
+
+    const right = [
+
+        pips[1],
+        pips[3],
+        pips[5]
+
+    ];
+
+
+    const rows = [
+
+        25,
+        50,
+        75
+
+    ];
+
+
+    for(
+        let i=0;
+        i<3;
+        i++
+    ) {
+
+        left[i].style.left =
+            "35%";
+
+        left[i].style.top =
+            rows[i] + "%";
+
+
+        right[i].style.left =
+            "65%";
+
+        right[i].style.top =
+            rows[i] + "%";
+
+    }
+
+
+    await wait(
+        300
+    );
+
+
+    for(
+        let i=0;
+        i<3;
+        i++
+    ) {
+
+        const a =
+            left[i];
+
+        const b =
+            right[i];
+
+
+        a.style.left =
+            "50%";
+
+        b.style.left =
+            "50%";
+
+
+        a.style.transform =
+            "translate(-50%,-50%) scale(1.25)";
+
+        b.style.transform =
+            "translate(-50%,-50%) scale(1.25)";
+
+
+        await wait(
+            100
+        );
+
+
+        resetPip(
+            a
+        );
+
+        resetPip(
+            b
+        );
+
+    }
+
+
+    await wait(
+        180
+    );
+
+
+    await formFace(
+        currentFace
+    );
+
+}
+
+
+/* =========================================
+   COLOR WAVE
+========================================= */
+
+async function colorWave() {
+
+    if(
+        !pips.length
+    ) return;
+
+
+    const colors = [
+
+        "#ff4757",
+        "#ffa502",
+        "#2ed573",
+        "#1e90ff",
+        "#a55eea"
+
+    ];
+
+
+    const color =
+        colors[
+            randomInt(
+                0,
+                colors.length-1
+            )
+        ];
+
+
+    for(
+        const pip of pips
+    ) {
+
+        pip.style.background =
+            color;
+
+        pip.style.boxShadow =
+            "0 0 20px " + color;
+
+        pip.style.transform =
+            "translate(-50%,-50%) scale(1.2)";
+
+
+        await wait(
+            55
+        );
+
+    }
+
+
+    await wait(
+        120
+    );
+
+
+    pips.forEach(
+        pip =>
+            resetPip(
+                pip
+            )
+    );
+
+
+    await wait(
+        160
+    );
+
+}
+
+
+/* =========================================
+   BUMP CHAIN
+========================================= */
+
+async function bumpChain() {
+
+    if(
+        pips.length < 2
+    ) return;
+
+
+    for(
+        const pip of pips
+    ) {
+
+        pip.className =
+            "pip bumpHit";
+
+
+        await wait(
+            80
+        );
+
+
+        pip.className =
+            "pip";
+
+    }
+
+
+    await wait(
+        150
+    );
+
+}
+
+
+/* =========================================
+   RIPPLE CHAIN
+========================================= */
+
+async function rippleChain() {
+
+    if(
+        !pips.length
+    ) return;
+
+
+    for(
+        const pip of pips
+    ) {
+
+        pip.className =
+            "pip ripple";
+
+
+        await wait(
+            65
+        );
+
+    }
+
+
+    await wait(
+        250
+    );
+
+
+    pips.forEach(
+        pip =>
+            pip.className =
+                "pip"
+    );
+
+}
+
+
+/* =========================================
+   DOMINO
+========================================= */
+
+async function dominoEffect() {
+
+    if(
+        !pips.length
+    ) return;
+
+
+    for(
+        const pip of pips
+    ) {
+
+        pip.style.transform =
+            "translate(-50%,-50%) scale(1.3)";
+
+
+        await wait(
+            65
+        );
+
+
+        pip.style.transform =
+            "translate(-50%,-50%) scale(.75)";
+
+
+        await wait(
+            55
+        );
+
+
+        resetPip(
+            pip
+        );
+
+    }
+
+
+    await wait(
+        120
+    );
+
+}
+
+
+/* =========================================
+   COLLAPSE / EXPLODE
+========================================= */
+
+async function collapseExplode() {
+
+    if(
+        !pips.length
+    ) return;
+
+
+    pips.forEach(
+        pip => {
+
+            pip.style.left =
+                "50%";
+
+            pip.style.top =
+                "50%";
+
+            pip.style.transform =
+                "translate(-50%,-50%) scale(.25)";
+
+        }
+    );
+
+
+    await wait(
+        220
+    );
+
+
+    pips.forEach(
+        pip => {
+
+            pip.style.transform =
+                "translate(-50%,-50%) scale(1.3)";
+
+        }
+    );
+
+
+    await wait(
+        100
+    );
+
+
+    await formFace(
+        currentFace
+    );
+
+}
+
+
+/* =========================================
+   MIRROR
+========================================= */
+
+async function mirrorEffect() {
+
+    if(
+        !pips.length
+    ) return;
+
+
+    pips.forEach(
+        pip => {
+
+            const x =
+                parseFloat(
+                    pip.style.left
+                );
+
+            pip.style.left =
+                (100-x) + "%";
+
+        }
+    );
+
+
+    await wait(
+        350
+    );
+
+
+    pips.forEach(
+        pip => {
+
+            const x =
+                parseFloat(
+                    pip.style.left
+                );
+
+            pip.style.left =
+                (100-x) + "%";
+
+        }
+    );
+
+
+    await wait(
+        250
+    );
+
+}
+
+
+/* =========================================
+   HOT POTATO
+========================================= */
+
+async function hotPotato() {
+
+    if(
+        !pips.length
+    ) return;
+
+
+    const colors = [
+
+        "#ff4757",
+        "#ffa502",
+        "#2ed573",
+        "#1e90ff",
+        "#a55eea"
+
+    ];
+
+
+    const color =
+        colors[
+            randomInt(
+                0,
+                colors.length-1
+            )
+        ];
+
+
+    for(
+        const pip of pips
+    ) {
+
+        pip.style.background =
+            color;
+
+        pip.style.boxShadow =
+            "0 0 22px " + color;
+
+        pip.style.transform =
+            "translate(-50%,-50%) scale(1.3)";
+
+
+        await wait(
+            80
+        );
+
+
+        resetPip(
+            pip
+        );
+
+    }
+
+
+    await wait(
+        150
+    );
+
+}
+
+
+/* =========================================
+   NEAR MISS
+========================================= */
+
+async function nearMiss() {
+
+    if(
+        pips.length < 2
+    ) return;
+
+
+    const i =
+        randomInt(
+            0,
+            pips.length-1
+        );
+
+
+    let j;
+
+
+    do {
+
+        j =
+            randomInt(
+                0,
+                pips.length-1
+            );
+
+    } while(
+        i === j
+    );
+
+
+    const a =
+        pips[i];
+
+    const b =
+        pips[j];
+
+
+    const ax =
+        parseFloat(
+            a.style.left
+        );
+
+    const ay =
+        parseFloat(
+            a.style.top
+        );
+
+    const bx =
+        parseFloat(
+            b.style.left
+        );
+
+    const by =
+        parseFloat(
+            b.style.top
+        );
+
+
+    const mx =
+        (ax+bx)/2;
+
+    const my =
+        (ay+by)/2;
+
+
+    a.style.left =
+        (mx-4) + "%";
+
+    a.style.top =
+        (my-4) + "%";
+
+
+    b.style.left =
+        (mx+4) + "%";
+
+    b.style.top =
+        (my+4) + "%";
+
+
+    await wait(
+        300
+    );
+
+
+    a.style.left =
+        ax + "%";
+
+    a.style.top =
+        ay + "%";
+
+
+    b.style.left =
+        bx + "%";
+
+    b.style.top =
+        by + "%";
+
+
+    await wait(
+        200
+    );
+
+}
+
+
+/* =========================================
+   DIE EFFECT
+========================================= */
+
+async function dieEffect(
+    className
+) {
+
+    die.classList.remove(
+        className
+    );
+
+
+    void die.offsetWidth;
+
+
+    die.classList.add(
+        className
+    );
+
+
+    await wait(
+        550
+    );
+
+
+    die.classList.remove(
+        className
+    );
+
+}
+
+
+/* =========================================
+   OVERDRIVE
+========================================= */
+
+async function overdrive() {
+
+    /*
+       This effect has its own local speed.
+
+       IMPORTANT:
+       It does NOT modify the global
+       speed slider or any global timer.
+
+       When it ends, everything immediately
+       returns to normal.
+    */
+
+
+    if(
+        !overdriveToggle.checked
+    ) {
+
+        return;
+
+    }
+
+
+    if(
+        !pips.length
+    ) return;
+
+
+    const originalPositions =
+        pips.map(
+            pip => ({
+
+                x:
+                    parseFloat(
+                        pip.style.left
+                    ),
+
+                y:
+                    parseFloat(
+                        pip.style.top
+                    )
+
+            })
+        );
+
+
+    const duration =
+        700;
+
+
+    const start =
+        performance.now();
+
+
+    pips.forEach(
+        pip => {
+
+            pip.classList.add(
+                "overdrive-pip"
+            );
+
+        }
+    );
+
+
+    while(
+        performance.now() - start
+        <
+        duration
+    ) {
+
+        pips.forEach(
+            (
+                pip,
+                i
+            ) => {
+
+                const angle =
+                    (
+                        i /
+                        pips.length
+                    )
+                    *
+                    Math.PI
+                    *
+                    2;
+
+
+                const radius =
+                    15;
+
+
+                pip.style.left =
+                    (
+                        50 +
+                        Math.cos(
+                            angle +
+                            performance.now()/180
+                        )
+                        *
+                        radius
+                    )
+                    + "%";
+
+
+                pip.style.top =
+                    (
+                        50 +
+                        Math.sin(
+                            angle +
+                            performance.now()/180
+                        )
+                        *
+                        radius
+                    )
+                    + "%";
+
+            }
+        );
+
+
+        await new Promise(
+            resolve =>
+                requestAnimationFrame(
+                    resolve
+                )
+        );
+
+    }
+
+
+    /*
+       HARD RESET AFTER OVERDRIVE
+
+       This prevents the overdrive speed
+       from carrying into the next animation.
+    */
+
+
+    pips.forEach(
+        (
+            pip,
+            i
+        ) => {
+
+            pip.classList.remove(
+                "overdrive-pip"
+            );
+
+
+            pip.style.left =
+                originalPositions[i].x
+                + "%";
+
+
+            pip.style.top =
+                originalPositions[i].y
+                + "%";
+
+
+            pip.style.transform =
+                "translate(-50%,-50%) scale(1)";
+
+        }
+    );
+
+
+    /*
+       Force the browser to finish the
+       visual reset before continuing.
+    */
+
+    void die.offsetWidth;
+
+
+    await wait(
+        150
+    );
+
+}
+
+
+/* =========================================
+   RAPID FACE SEQUENCE
+========================================= */
+
+async function rapidSequence() {
+
+    const count =
+        randomInt(
+            3,
+            4
+        );
+
+
+    for(
+        let i=0;
+        i<count;
+        i++
+    ) {
+
+        const next =
+            getDifferentFace();
+
+
+        await adjustPipCount(
+            faces[next].length
+        );
+
+
+        pips.forEach(
+            (
+                pip,
+                index
+            ) => {
+
+                resetPip(
+                    pip
+                );
+
+
+                movePip(
+                    pip,
+                    faces[next][index]
+                );
+
+            }
+        );
+
+
+        currentFace =
+            next;
+
+
+        await wait(
+            randomInt(
+                100,
+                180
+            )
+        );
+
+    }
+
+}
+
+
+/* =========================================
+   RUN EVENT
+========================================= */
+
+async function runEvent() {
+
+    /*
+       Overdrive only happens if
+       the user has allowed it.
+    */
+
+    if(
+        overdriveToggle.checked &&
+        chance(.04)
+    ) {
+
+        await overdrive();
+
+        return;
+
+    }
+
+
+    /*
+       Zipper is more likely when
+       six pips are visible.
+    */
+
+    if(
+        pips.length === 6 &&
+        chance(.07)
+    ) {
+
+        await zipper();
+
+        return;
+
+    }
+
+
+    if(
+        chance(.08)
+    ) {
+
+        await singleColorChange();
+
+        return;
+
+    }
+
+
+    const event =
+        randomInt(
+            1,
+            25
+        );
+
+
+    if(
+        event <= 5
+    ) {
+
+        await formFace(
+            getDifferentFace()
+        );
+
+    }
+
+
+    else if(
+        event === 6
+    ) {
+
+        await singleColorChange();
+
+    }
+
+
+    else if(
+        event === 7
+    ) {
+
+        await colorWave();
+
+    }
+
+
+    else if(
+        event === 8
+    ) {
+
+        await bumpChain();
+
+    }
+
+
+    else if(
+        event === 9
+    ) {
+
+        await rippleChain();
+
+    }
+
+
+    else if(
+        event === 10
+    ) {
+
+        await dominoEffect();
+
+    }
+
+
+    else if(
+        event === 11
+    ) {
+
+        await collapseExplode();
+
+    }
+
+
+    else if(
+        event === 12
+    ) {
+
+        await mirrorEffect();
+
+    }
+
+
+    else if(
+        event === 13
+    ) {
+
+        await hotPotato();
+
+    }
+
+
+    else if(
+        event === 14
+    ) {
+
+        await nearMiss();
+
+    }
+
+
+    else if(
+        event === 15
+    ) {
+
+        await dieEffect(
+            "dieFlash"
+        );
+
+    }
+
+
+    else if(
+        event === 16
+    ) {
+
+        await dieEffect(
+            "dieGlow"
+        );
+
+    }
+
+
+    else if(
+        event === 17
+    ) {
+
+        await dieEffect(
+            "glitch"
+        );
+
+    }
+
+
+    else if(
+        event === 18
+    ) {
+
+        await rapidSequence();
+
+    }
+
+
+    else {
+
+        await formFace(
+            getDifferentFace()
+        );
+
+    }
+
+}
+
+
+/* =========================================
+   INITIALIZE
+========================================= */
+
+async function initialize() {
+
+    pips = [];
+
+    die.innerHTML = "";
+
+    currentFace = 5;
+
+
+    for(
+        const position of faces[5]
+    ) {
+
+        const pip =
+            createPip();
+
+
+        pip.style.left =
+            positions[position].x
+            + "%";
+
+
+        pip.style.top =
+            positions[position].y
+            + "%";
+
+
+        pip.style.opacity =
+            "1";
+
+
+        pip.style.transform =
+            "translate(-50%,-50%) scale(1)";
+
+    }
+
+}
+
+
+/* =========================================
+   MAIN INFINITE LOOP
+========================================= */
+
+async function run() {
+
+    await initialize();
+
+
+    await wait(
+        500
+    );
+
+
+    /*
+       This is intentionally infinite.
+
+       It is implemented as an async loop
+       rather than recursive function calls,
+       so it does NOT build up a call stack
+       or cause recursive memory problems.
+    */
+
+
+    while(true) {
+
+        busy = true;
+
+
+        try {
+
+            await runEvent();
+
+        }
+
+
+        catch(error) {
+
+            console.error(
+                "Animation recovered:",
+                error
+            );
+
+
+            /*
+               Guaranteed safe recovery.
+            */
+
+            const safeFace =
+                randomInt(
+                    1,
+                    6
+                );
+
+
+            await adjustPipCount(
+                faces[safeFace].length
+            );
+
+
+            pips.forEach(
+                (
+                    pip,
+                    index
+                ) => {
+
+                    resetPip(
+                        pip
+                    );
+
+
+                    movePip(
+                        pip,
+                        faces[safeFace][index]
+                    );
+
+                }
+            );
+
+
+            currentFace =
+                safeFace;
+
+        }
+
+
+        /*
+           Small pause between effects.
+
+           Speed slider controls this too.
+        */
+
+        await wait(
+            randomInt(
+                180,
+                380
+            )
+        );
+
+
+        busy = false;
+
+    }
+
+}
+
+
+/* =========================================
+   START
+========================================= */
+
+run();
+
+</script>
+
+</body>
+</html>
