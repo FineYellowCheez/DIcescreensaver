@@ -41,12 +41,8 @@ body {
         0 20px 40px rgba(0,0,0,.15),
         inset 0 2px 0 rgba(255,255,255,.08);
     overflow: hidden;
-
-    /* IMPORTANT:
-       The die itself never receives movement
-       animations. Only visual effects are used.
-    */
 }
+
 
 /* =========================================
    SETTINGS BUTTON
@@ -57,23 +53,24 @@ body {
     top: 18px;
     right: 18px;
 
-    width: 38px;
-    height: 38px;
+    width: 42px;
+    height: 42px;
 
     border: none;
     border-radius: 50%;
 
-    background: rgba(34,34,34,.9);
+    background: #222;
     color: white;
 
-    font-size: 20px;
+    font-size: 21px;
+
     cursor: pointer;
 
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
 
-    z-index: 100;
+    z-index: 1000;
 
     transition:
         transform .2s ease,
@@ -85,29 +82,32 @@ body {
     background: #333;
 }
 
+
 /* =========================================
    SETTINGS PANEL
 ========================================= */
 
 .settings-panel {
     position: fixed;
-    top: 65px;
+
+    top: 70px;
     right: 18px;
 
-    width: 245px;
+    width: 260px;
 
     padding: 18px;
 
-    background: rgba(255,255,255,.97);
+    background: rgba(255,255,255,.98);
 
     border-radius: 16px;
 
     box-shadow:
         0 12px 35px rgba(0,0,0,.18);
 
-    z-index: 99;
+    z-index: 999;
 
     opacity: 0;
+
     pointer-events: none;
 
     transform:
@@ -121,6 +121,7 @@ body {
 
 .settings-panel.open {
     opacity: 1;
+
     pointer-events: auto;
 
     transform:
@@ -131,11 +132,11 @@ body {
 .settings-title {
     font-size: 17px;
     font-weight: bold;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
 }
 
 .setting-row {
-    margin-bottom: 18px;
+    margin-bottom: 20px;
 }
 
 .setting-label {
@@ -144,21 +145,19 @@ body {
     align-items: center;
 
     font-size: 14px;
-    margin-bottom: 8px;
+
+    margin-bottom: 9px;
 }
 
 .speed-value {
     font-weight: bold;
 }
 
-/* =========================================
-   SPEED SLIDER
-========================================= */
-
 .speed-slider {
     width: 100%;
     cursor: pointer;
 }
+
 
 /* =========================================
    TOGGLE
@@ -191,7 +190,8 @@ body {
 
     border-radius: 20px;
 
-    transition: background .2s ease;
+    transition:
+        background .2s ease;
 }
 
 .toggle-track::after {
@@ -216,16 +216,63 @@ body {
         transform .2s ease;
 }
 
-.toggle input:checked + .toggle-track {
+.toggle input:checked +
+.toggle-track {
     background: #222;
 }
 
-.toggle input:checked + .toggle-track::after {
-    transform: translateX(20px);
+.toggle input:checked +
+.toggle-track::after {
+    transform:
+        translateX(20px);
 }
 
+
 /* =========================================
-   PIPS
+   TEST OVERDRIVE BUTTON
+========================================= */
+
+.test-overdrive {
+    width: 100%;
+
+    border: none;
+
+    padding: 10px 12px;
+
+    border-radius: 9px;
+
+    background: #222;
+
+    color: white;
+
+    font-size: 14px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        transform .1s ease;
+}
+
+.test-overdrive:hover {
+    background: #444;
+}
+
+.test-overdrive:active {
+    transform:
+        scale(.97);
+}
+
+.test-overdrive:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   PIP
 ========================================= */
 
 .pip {
@@ -256,90 +303,134 @@ body {
         box-shadow .25s ease;
 }
 
+
 /* =========================================
-   PIP EFFECTS
+   OVERDRIVE VISUALS
 ========================================= */
 
-.pulse {
-    animation: pulse .45s ease both;
+.overdrive-pip {
+    transition:
+        left .08s linear,
+        top .08s linear,
+        transform .12s ease,
+        background .12s ease,
+        box-shadow .12s ease;
 }
 
-@keyframes pulse {
-    0%,100% {
-        transform: translate(-50%,-50%) scale(1);
-    }
-    50% {
-        transform: translate(-50%,-50%) scale(1.45);
-    }
+.overdrive-active {
+    box-shadow:
+        0 0 35px rgba(255,255,255,.75),
+        0 0 70px rgba(255,255,255,.35);
 }
+
+
+/* =========================================
+   RIPPLE
+========================================= */
 
 .ripple {
-    animation: ripple .45s ease both;
+    animation:
+        ripple .45s ease both;
 }
 
 @keyframes ripple {
+
     0% {
-        transform: translate(-50%,-50%) scale(1);
-        box-shadow: 0 0 0 rgba(255,255,255,0);
+        transform:
+            translate(-50%,-50%)
+            scale(1);
+
+        box-shadow:
+            0 0 0 rgba(255,255,255,0);
     }
 
     50% {
-        transform: translate(-50%,-50%) scale(1.35);
-        box-shadow: 0 0 22px rgba(255,255,255,.9);
+        transform:
+            translate(-50%,-50%)
+            scale(1.35);
+
+        box-shadow:
+            0 0 22px rgba(255,255,255,.9);
     }
 
     100% {
-        transform: translate(-50%,-50%) scale(1);
-        box-shadow: 0 0 0 rgba(255,255,255,0);
+        transform:
+            translate(-50%,-50%)
+            scale(1);
+
+        box-shadow:
+            0 0 0 rgba(255,255,255,0);
     }
 }
 
+
+/* =========================================
+   BUMP
+========================================= */
+
 .bumpHit {
-    animation: bumpHit .35s ease both;
+    animation:
+        bumpHit .35s ease both;
 }
 
 @keyframes bumpHit {
+
     0% {
-        transform: translate(-50%,-50%) scale(1);
+        transform:
+            translate(-50%,-50%)
+            scale(1);
     }
 
     35% {
-        transform: translate(-50%,-50%) scale(1.3,.75);
+        transform:
+            translate(-50%,-50%)
+            scale(1.3,.75);
     }
 
     65% {
-        transform: translate(-50%,-50%) scale(.85,1.15);
+        transform:
+            translate(-50%,-50%)
+            scale(.85,1.15);
     }
 
     100% {
-        transform: translate(-50%,-50%) scale(1);
+        transform:
+            translate(-50%,-50%)
+            scale(1);
     }
 }
 
+
 /* =========================================
-   DIE VISUAL EFFECTS
-   These never move the die itself.
+   DIE EFFECTS
 ========================================= */
 
 .dieFlash {
-    animation: dieFlash .4s ease both;
+    animation:
+        dieFlash .4s ease both;
 }
 
 @keyframes dieFlash {
+
     0%,100% {
-        filter: brightness(1);
+        filter:
+            brightness(1);
     }
 
     50% {
-        filter: brightness(1.7);
+        filter:
+            brightness(1.7);
     }
 }
 
+
 .dieGlow {
-    animation: dieGlow .6s ease both;
+    animation:
+        dieGlow .6s ease both;
 }
 
 @keyframes dieGlow {
+
     0%,100% {
         box-shadow:
             0 20px 40px rgba(0,0,0,.15),
@@ -354,57 +445,45 @@ body {
     }
 }
 
+
 .glitch {
-    animation: glitch .45s ease both;
+    animation:
+        glitch .45s ease both;
 }
 
 @keyframes glitch {
+
     0%,100% {
-        filter: none;
+        filter:
+            none;
     }
 
     25% {
-        filter: brightness(1.5) contrast(1.3);
+        filter:
+            brightness(1.5)
+            contrast(1.3);
     }
 
     50% {
-        filter: brightness(.7);
+        filter:
+            brightness(.7);
     }
 
     75% {
-        filter: brightness(1.4);
+        filter:
+            brightness(1.4);
     }
 }
 
-/* =========================================
-   OVERDRIVE
-========================================= */
-
-.overdrive-pip {
-    animation:
-        overdrivePulse .16s ease-in-out infinite alternate;
-}
-
-@keyframes overdrivePulse {
-    from {
-        transform:
-            translate(-50%,-50%)
-            scale(.85);
-    }
-
-    to {
-        transform:
-            translate(-50%,-50%)
-            scale(1.2);
-    }
-}
 </style>
 
 </head>
 
 <body>
 
-<!-- SETTINGS BUTTON -->
+<!-- =====================================
+     SETTINGS BUTTON
+===================================== -->
 
 <button
 class="settings-button"
@@ -419,7 +498,9 @@ aria-label="Settings"
 
 </button>
 
-<!-- SETTINGS PANEL -->
+<!-- =====================================
+     SETTINGS PANEL
+===================================== -->
 
 <div
     class="settings-panel"
@@ -431,11 +512,16 @@ aria-label="Settings"
     Animation Settings
 </div>
 
+
+<!-- SPEED -->
+
 <div class="setting-row">
 
     <div class="setting-label">
 
-        <span>Speed</span>
+        <span>
+            Speed
+        </span>
 
         <span
             class="speed-value"
@@ -445,6 +531,7 @@ aria-label="Settings"
         </span>
 
     </div>
+
 
     <input
         class="speed-slider"
@@ -458,11 +545,14 @@ aria-label="Settings"
 </div>
 
 
+<!-- OVERDRIVE TOGGLE -->
+
 <div class="setting-row toggle-row">
 
     <span>
         Allow Overdrive
     </span>
+
 
     <label class="toggle">
 
@@ -472,16 +562,30 @@ aria-label="Settings"
             checked
         >
 
-        <span class="toggle-track"></span>
+        <span
+            class="toggle-track"
+        ></span>
 
     </label>
 
 </div>
+
+
+<!-- TEST BUTTON -->
+
+<button
+    class="test-overdrive"
+    id="testOverdrive"
+>
+    Test Overdrive
+</button>
 ```
 
 </div>
 
-<!-- DIE -->
+<!-- =====================================
+     DIE
+===================================== -->
 
 <div
     class="die"
@@ -491,42 +595,65 @@ aria-label="Settings"
 <script>
 
 /* =========================================
-   BASIC SETUP
+   ELEMENTS
 ========================================= */
 
 const die =
-    document.getElementById("die");
+    document.getElementById(
+        "die"
+    );
 
 const settingsButton =
-    document.getElementById("settingsButton");
+    document.getElementById(
+        "settingsButton"
+    );
 
 const settingsPanel =
-    document.getElementById("settingsPanel");
+    document.getElementById(
+        "settingsPanel"
+    );
 
 const speedSlider =
-    document.getElementById("speedSlider");
+    document.getElementById(
+        "speedSlider"
+    );
 
 const speedValue =
-    document.getElementById("speedValue");
+    document.getElementById(
+        "speedValue"
+    );
 
 const overdriveToggle =
-    document.getElementById("overdriveToggle");
+    document.getElementById(
+        "overdriveToggle"
+    );
 
+const testOverdriveButton =
+    document.getElementById(
+        "testOverdrive"
+    );
+
+
+/* =========================================
+   STATE
+========================================= */
 
 let pips = [];
 
 let currentFace = 5;
 
-let busy = false;
+let overdriveRunning = false;
 
 
 /* =========================================
-   SETTINGS
+   SETTINGS PANEL
 ========================================= */
 
 settingsButton.addEventListener(
     "click",
-    () => {
+    event => {
+
+        event.stopPropagation();
 
         settingsPanel.classList.toggle(
             "open"
@@ -536,15 +663,17 @@ settingsButton.addEventListener(
 );
 
 
-/* Close settings when clicking elsewhere */
-
 document.addEventListener(
     "click",
     event => {
 
         if(
-            !settingsPanel.contains(event.target) &&
-            !settingsButton.contains(event.target)
+            !settingsPanel.contains(
+                event.target
+            ) &&
+            !settingsButton.contains(
+                event.target
+            )
         ) {
 
             settingsPanel.classList.remove(
@@ -572,24 +701,17 @@ speedSlider.addEventListener(
 );
 
 
-/*
-    IMPORTANT:
-
-    This function is used for all timing.
-
-    100% = normal speed
-    50%  = slower
-    150% = faster
-
-    Overdrive does NOT change this value.
-*/
-
-function speedTime(ms) {
+function speedTime(
+    milliseconds
+) {
 
     const speed =
-        Number(speedSlider.value) / 100;
+        Number(
+            speedSlider.value
+        ) / 100;
 
-    return ms / speed;
+
+    return milliseconds / speed;
 
 }
 
@@ -598,14 +720,21 @@ function speedTime(ms) {
    WAIT
 ========================================= */
 
-function wait(ms) {
+function wait(
+    milliseconds
+) {
 
     return new Promise(
-        resolve =>
+        resolve => {
+
             setTimeout(
                 resolve,
-                speedTime(ms)
-            )
+                speedTime(
+                    milliseconds
+                )
+            );
+
+        }
     );
 
 }
@@ -617,17 +746,50 @@ function wait(ms) {
 
 const positions = {
 
-    TL:{x:25,y:25},
-    TC:{x:50,y:25},
-    TR:{x:75,y:25},
+    TL: {
+        x: 25,
+        y: 25
+    },
 
-    ML:{x:25,y:50},
-    C:{x:50,y:50},
-    MR:{x:75,y:50},
+    TC: {
+        x: 50,
+        y: 25
+    },
 
-    BL:{x:25,y:75},
-    BC:{x:50,y:75},
-    BR:{x:75,y:75}
+    TR: {
+        x: 75,
+        y: 25
+    },
+
+    ML: {
+        x: 25,
+        y: 50
+    },
+
+    C: {
+        x: 50,
+        y: 50
+    },
+
+    MR: {
+        x: 75,
+        y: 50
+    },
+
+    BL: {
+        x: 25,
+        y: 75
+    },
+
+    BC: {
+        x: 50,
+        y: 75
+    },
+
+    BR: {
+        x: 75,
+        y: 75
+    }
 
 };
 
@@ -638,27 +800,29 @@ const positions = {
 
 const faces = {
 
-    1:["C"],
+    1: [
+        "C"
+    ],
 
-    2:[
+    2: [
         "TL",
         "BR"
     ],
 
-    3:[
+    3: [
         "TL",
         "C",
         "BR"
     ],
 
-    4:[
+    4: [
         "TL",
         "TR",
         "BL",
         "BR"
     ],
 
-    5:[
+    5: [
         "TL",
         "TR",
         "C",
@@ -666,7 +830,7 @@ const faces = {
         "BR"
     ],
 
-    6:[
+    6: [
         "TL",
         "TR",
         "ML",
@@ -688,8 +852,11 @@ function randomInt(
 ) {
 
     return Math.floor(
-        Math.random() *
-        (max-min+1)
+        Math.random()
+        *
+        (
+            max - min + 1
+        )
         +
         min
     );
@@ -702,7 +869,8 @@ function chance(
 ) {
 
     return Math.random()
-        < probability;
+        <
+        probability;
 
 }
 
@@ -723,7 +891,8 @@ function getDifferentFace() {
                 6
             );
 
-    } while(
+    }
+    while(
         next === currentFace
     );
 
@@ -743,53 +912,38 @@ function createPip() {
             "div"
         );
 
+
     pip.className =
         "pip";
+
 
     pip.style.left =
         "50%";
 
+
     pip.style.top =
         "50%";
+
 
     pip.style.opacity =
         "1";
 
+
     pip.style.transform =
         "translate(-50%,-50%) scale(1)";
+
 
     die.appendChild(
         pip
     );
 
+
     pips.push(
         pip
     );
 
+
     return pip;
-
-}
-
-
-/* =========================================
-   MOVE PIP
-========================================= */
-
-function movePip(
-    pip,
-    name
-) {
-
-    const pos =
-        positions[name];
-
-    if(!pos) return;
-
-    pip.style.left =
-        pos.x + "%";
-
-    pip.style.top =
-        pos.y + "%";
 
 }
 
@@ -805,17 +959,55 @@ function resetPip(
     pip.className =
         "pip";
 
+
     pip.style.background =
         "white";
+
 
     pip.style.boxShadow =
         "none";
 
+
     pip.style.opacity =
         "1";
 
+
     pip.style.transform =
         "translate(-50%,-50%) scale(1)";
+
+}
+
+
+/* =========================================
+   MOVE PIP
+========================================= */
+
+function movePip(
+    pip,
+    positionName
+) {
+
+    const position =
+        positions[
+            positionName
+        ];
+
+
+    if(
+        !position
+    ) {
+
+        return;
+
+    }
+
+
+    pip.style.left =
+        position.x + "%";
+
+
+    pip.style.top =
+        position.y + "%";
 
 }
 
@@ -842,8 +1034,10 @@ async function adjustPipCount(
         const pip =
             createPip();
 
+
         pip.style.opacity =
             "0";
+
 
         pip.style.transform =
             "translate(-50%,-50%) scale(.2)";
@@ -856,6 +1050,7 @@ async function adjustPipCount(
 
         pip.style.opacity =
             "1";
+
 
         pip.style.transform =
             "translate(-50%,-50%) scale(1)";
@@ -874,12 +1069,13 @@ async function adjustPipCount(
 
         const pip =
             pips[
-                pips.length-1
+                pips.length - 1
             ];
 
 
         pip.style.opacity =
             "0";
+
 
         pip.style.transform =
             "translate(-50%,-50%) scale(.1)";
@@ -903,8 +1099,8 @@ async function adjustPipCount(
 
         pips =
             pips.filter(
-                p =>
-                    p !== pip
+                item =>
+                    item !== pip
             );
 
     }
@@ -925,19 +1121,19 @@ async function formFace(
             faceNumber
         ];
 
-    if(!targets) return;
+
+    if(
+        !targets
+    ) {
+
+        return;
+
+    }
 
 
     await adjustPipCount(
         targets.length
     );
-
-
-    const style =
-        randomInt(
-            1,
-            5
-        );
 
 
     pips.forEach(
@@ -948,17 +1144,26 @@ async function formFace(
     );
 
 
-    if(style === 1) {
+    const style =
+        randomInt(
+            1,
+            5
+        );
+
+
+    if(
+        style === 1
+    ) {
 
         pips.forEach(
             (
                 pip,
-                i
+                index
             ) => {
 
                 movePip(
                     pip,
-                    targets[i]
+                    targets[index]
                 );
 
             }
@@ -972,11 +1177,13 @@ async function formFace(
     }
 
 
-    else if(style === 2) {
+    else if(
+        style === 2
+    ) {
 
         for(
-            let i=0;
-            i<pips.length;
+            let i = 0;
+            i < pips.length;
             i++
         ) {
 
@@ -985,11 +1192,13 @@ async function formFace(
                 targets[i]
             );
 
+
             await wait(
                 55
             );
 
         }
+
 
         await wait(
             180
@@ -998,11 +1207,16 @@ async function formFace(
     }
 
 
-    else if(style === 3) {
+    else if(
+        style === 3
+    ) {
 
         for(
-            let i=pips.length-1;
-            i>=0;
+            let i =
+                pips.length - 1;
+
+            i >= 0;
+
             i--
         ) {
 
@@ -1011,11 +1225,13 @@ async function formFace(
                 targets[i]
             );
 
+
             await wait(
                 55
             );
 
         }
+
 
         await wait(
             180
@@ -1024,7 +1240,9 @@ async function formFace(
     }
 
 
-    else if(style === 4) {
+    else if(
+        style === 4
+    ) {
 
         pips.forEach(
             pip => {
@@ -1050,16 +1268,17 @@ async function formFace(
         pips.forEach(
             (
                 pip,
-                i
+                index
             ) => {
-
-                pip.style.transform =
-                    "translate(-50%,-50%) scale(1)";
 
                 movePip(
                     pip,
-                    targets[i]
+                    targets[index]
                 );
+
+
+                pip.style.transform =
+                    "translate(-50%,-50%) scale(1)";
 
             }
         );
@@ -1075,16 +1294,14 @@ async function formFace(
     else {
 
         pips.forEach(
-            (
-                pip,
-                i
-            ) => {
+            pip => {
 
                 pip.style.left =
                     randomInt(
                         20,
                         80
                     ) + "%";
+
 
                 pip.style.top =
                     randomInt(
@@ -1104,12 +1321,12 @@ async function formFace(
         pips.forEach(
             (
                 pip,
-                i
+                index
             ) => {
 
                 movePip(
                     pip,
-                    targets[i]
+                    targets[index]
                 );
 
             }
@@ -1137,7 +1354,11 @@ async function singleColorChange() {
 
     if(
         !pips.length
-    ) return;
+    ) {
+
+        return;
+
+    }
 
 
     const colors = [
@@ -1156,7 +1377,7 @@ async function singleColorChange() {
         pips[
             randomInt(
                 0,
-                pips.length-1
+                pips.length - 1
             )
         ];
 
@@ -1165,7 +1386,7 @@ async function singleColorChange() {
         colors[
             randomInt(
                 0,
-                colors.length-1
+                colors.length - 1
             )
         ];
 
@@ -1173,8 +1394,10 @@ async function singleColorChange() {
     pip.style.background =
         color;
 
+
     pip.style.boxShadow =
         "0 0 25px " + color;
+
 
     pip.style.transform =
         "translate(-50%,-50%) scale(1.3)";
@@ -1205,7 +1428,11 @@ async function zipper() {
 
     if(
         pips.length !== 6
-    ) return;
+    ) {
+
+        return;
+
+    }
 
 
     const left = [
@@ -1236,13 +1463,14 @@ async function zipper() {
 
 
     for(
-        let i=0;
-        i<3;
+        let i = 0;
+        i < 3;
         i++
     ) {
 
         left[i].style.left =
             "35%";
+
 
         left[i].style.top =
             rows[i] + "%";
@@ -1250,6 +1478,7 @@ async function zipper() {
 
         right[i].style.left =
             "65%";
+
 
         right[i].style.top =
             rows[i] + "%";
@@ -1263,13 +1492,14 @@ async function zipper() {
 
 
     for(
-        let i=0;
-        i<3;
+        let i = 0;
+        i < 3;
         i++
     ) {
 
         const a =
             left[i];
+
 
         const b =
             right[i];
@@ -1278,12 +1508,14 @@ async function zipper() {
         a.style.left =
             "50%";
 
+
         b.style.left =
             "50%";
 
 
         a.style.transform =
             "translate(-50%,-50%) scale(1.25)";
+
 
         b.style.transform =
             "translate(-50%,-50%) scale(1.25)";
@@ -1297,6 +1529,7 @@ async function zipper() {
         resetPip(
             a
         );
+
 
         resetPip(
             b
@@ -1325,7 +1558,11 @@ async function colorWave() {
 
     if(
         !pips.length
-    ) return;
+    ) {
+
+        return;
+
+    }
 
 
     const colors = [
@@ -1343,7 +1580,7 @@ async function colorWave() {
         colors[
             randomInt(
                 0,
-                colors.length-1
+                colors.length - 1
             )
         ];
 
@@ -1355,8 +1592,10 @@ async function colorWave() {
         pip.style.background =
             color;
 
+
         pip.style.boxShadow =
             "0 0 20px " + color;
+
 
         pip.style.transform =
             "translate(-50%,-50%) scale(1.2)";
@@ -1397,7 +1636,11 @@ async function bumpChain() {
 
     if(
         pips.length < 2
-    ) return;
+    ) {
+
+        return;
+
+    }
 
 
     for(
@@ -1434,7 +1677,11 @@ async function rippleChain() {
 
     if(
         !pips.length
-    ) return;
+    ) {
+
+        return;
+
+    }
 
 
     for(
@@ -1474,7 +1721,11 @@ async function dominoEffect() {
 
     if(
         !pips.length
-    ) return;
+    ) {
+
+        return;
+
+    }
 
 
     for(
@@ -1521,7 +1772,11 @@ async function collapseExplode() {
 
     if(
         !pips.length
-    ) return;
+    ) {
+
+        return;
+
+    }
 
 
     pips.forEach(
@@ -1530,8 +1785,10 @@ async function collapseExplode() {
             pip.style.left =
                 "50%";
 
+
             pip.style.top =
                 "50%";
+
 
             pip.style.transform =
                 "translate(-50%,-50%) scale(.25)";
@@ -1575,7 +1832,11 @@ async function mirrorEffect() {
 
     if(
         !pips.length
-    ) return;
+    ) {
+
+        return;
+
+    }
 
 
     pips.forEach(
@@ -1586,8 +1847,9 @@ async function mirrorEffect() {
                     pip.style.left
                 );
 
+
             pip.style.left =
-                (100-x) + "%";
+                (100 - x) + "%";
 
         }
     );
@@ -1606,8 +1868,9 @@ async function mirrorEffect() {
                     pip.style.left
                 );
 
+
             pip.style.left =
-                (100-x) + "%";
+                (100 - x) + "%";
 
         }
     );
@@ -1628,7 +1891,11 @@ async function hotPotato() {
 
     if(
         !pips.length
-    ) return;
+    ) {
+
+        return;
+
+    }
 
 
     const colors = [
@@ -1646,7 +1913,7 @@ async function hotPotato() {
         colors[
             randomInt(
                 0,
-                colors.length-1
+                colors.length - 1
             )
         ];
 
@@ -1658,8 +1925,10 @@ async function hotPotato() {
         pip.style.background =
             color;
 
+
         pip.style.boxShadow =
             "0 0 22px " + color;
+
 
         pip.style.transform =
             "translate(-50%,-50%) scale(1.3)";
@@ -1692,13 +1961,17 @@ async function nearMiss() {
 
     if(
         pips.length < 2
-    ) return;
+    ) {
+
+        return;
+
+    }
 
 
     const i =
         randomInt(
             0,
-            pips.length-1
+            pips.length - 1
         );
 
 
@@ -1710,16 +1983,18 @@ async function nearMiss() {
         j =
             randomInt(
                 0,
-                pips.length-1
+                pips.length - 1
             );
 
-    } while(
+    }
+    while(
         i === j
     );
 
 
     const a =
         pips[i];
+
 
     const b =
         pips[j];
@@ -1730,15 +2005,18 @@ async function nearMiss() {
             a.style.left
         );
 
+
     const ay =
         parseFloat(
             a.style.top
         );
 
+
     const bx =
         parseFloat(
             b.style.left
         );
+
 
     const by =
         parseFloat(
@@ -1747,24 +2025,31 @@ async function nearMiss() {
 
 
     const mx =
-        (ax+bx)/2;
+        (
+            ax + bx
+        ) / 2;
+
 
     const my =
-        (ay+by)/2;
+        (
+            ay + by
+        ) / 2;
 
 
     a.style.left =
-        (mx-4) + "%";
+        (mx - 4) + "%";
+
 
     a.style.top =
-        (my-4) + "%";
+        (my - 4) + "%";
 
 
     b.style.left =
-        (mx+4) + "%";
+        (mx + 4) + "%";
+
 
     b.style.top =
-        (my+4) + "%";
+        (my + 4) + "%";
 
 
     await wait(
@@ -1775,12 +2060,14 @@ async function nearMiss() {
     a.style.left =
         ax + "%";
 
+
     a.style.top =
         ay + "%";
 
 
     b.style.left =
         bx + "%";
+
 
     b.style.top =
         by + "%";
@@ -1833,19 +2120,12 @@ async function dieEffect(
 async function overdrive() {
 
     /*
-       This effect has its own local speed.
-
-       IMPORTANT:
-       It does NOT modify the global
-       speed slider or any global timer.
-
-       When it ends, everything immediately
-       returns to normal.
+       Prevent multiple Overdrives from
+       running at the same time.
     */
 
-
     if(
-        !overdriveToggle.checked
+        overdriveRunning
     ) {
 
         return;
@@ -1855,8 +2135,24 @@ async function overdrive() {
 
     if(
         !pips.length
-    ) return;
+    ) {
 
+        return;
+
+    }
+
+
+    overdriveRunning =
+        true;
+
+
+    testOverdriveButton.disabled =
+        true;
+
+
+    /*
+       Save the current face positions.
+    */
 
     const originalPositions =
         pips.map(
@@ -1876,12 +2172,30 @@ async function overdrive() {
         );
 
 
-    const duration =
-        700;
+    /*
+       Save the current visual state.
+    */
+
+    const originalStates =
+        pips.map(
+            pip => ({
+
+                background:
+                    pip.style.background,
+
+                boxShadow:
+                    pip.style.boxShadow,
+
+                transform:
+                    pip.style.transform
+
+            })
+        );
 
 
-    const start =
-        performance.now();
+    die.classList.add(
+        "overdrive-active"
+    );
 
 
     pips.forEach(
@@ -1895,84 +2209,182 @@ async function overdrive() {
     );
 
 
-    while(
-        performance.now() - start
-        <
-        duration
-    ) {
+    /*
+       Overdrive lasts 1 second.
 
-        pips.forEach(
-            (
-                pip,
-                i
-            ) => {
+       The speed slider changes its
+       duration, but NEVER changes the
+       normal animation speed permanently.
+    */
 
-                const angle =
-                    (
-                        i /
-                        pips.length
-                    )
-                    *
-                    Math.PI
-                    *
-                    2;
-
-
-                const radius =
-                    15;
-
-
-                pip.style.left =
-                    (
-                        50 +
-                        Math.cos(
-                            angle +
-                            performance.now()/180
-                        )
-                        *
-                        radius
-                    )
-                    + "%";
-
-
-                pip.style.top =
-                    (
-                        50 +
-                        Math.sin(
-                            angle +
-                            performance.now()/180
-                        )
-                        *
-                        radius
-                    )
-                    + "%";
-
-            }
+    const duration =
+        speedTime(
+            1000
         );
 
 
-        await new Promise(
-            resolve =>
-                requestAnimationFrame(
-                    resolve
-                )
-        );
-
-    }
+    const startTime =
+        performance.now();
 
 
     /*
-       HARD RESET AFTER OVERDRIVE
+       Run the animation with requestAnimationFrame.
 
-       This prevents the overdrive speed
-       from carrying into the next animation.
+       This is separate from the normal
+       event loop, so it cannot change
+       the speed of the rest of the program.
     */
 
+    await new Promise(
+        resolve => {
+
+            function animate(
+                currentTime
+            ) {
+
+                const elapsed =
+                    currentTime
+                    -
+                    startTime;
+
+
+                const progress =
+                    Math.min(
+                        elapsed /
+                        duration,
+                        1
+                    );
+
+
+                /*
+                   Make the six pips orbit
+                   rapidly around the center.
+                */
+
+                pips.forEach(
+                    (
+                        pip,
+                        index
+                    ) => {
+
+                        const baseAngle =
+                            (
+                                index /
+                                pips.length
+                            )
+                            *
+                            Math.PI
+                            *
+                            2;
+
+
+                        const rotation =
+                            progress
+                            *
+                            Math.PI
+                            *
+                            8;
+
+
+                        const radius =
+                            18;
+
+
+                        pip.style.left =
+                            (
+                                50
+                                +
+                                Math.cos(
+                                    baseAngle
+                                    +
+                                    rotation
+                                )
+                                *
+                                radius
+                            )
+                            + "%";
+
+
+                        pip.style.top =
+                            (
+                                50
+                                +
+                                Math.sin(
+                                    baseAngle
+                                    +
+                                    rotation
+                                )
+                                *
+                                radius
+                            )
+                            + "%";
+
+
+                        const scale =
+                            1
+                            +
+                            Math.sin(
+                                progress
+                                *
+                                Math.PI
+                                *
+                                12
+                                +
+                                index
+                            )
+                            *
+                            .25;
+
+
+                        pip.style.transform =
+                            "translate(-50%,-50%) scale("
+                            +
+                            scale
+                            +
+                            ")";
+
+                    }
+                );
+
+
+                if(
+                    progress < 1
+                ) {
+
+                    requestAnimationFrame(
+                        animate
+                    );
+
+                }
+
+                else {
+
+                    resolve();
+
+                }
+
+            }
+
+
+            requestAnimationFrame(
+                animate
+            );
+
+        }
+    );
+
+
+    /*
+       IMPORTANT RESET.
+
+       Restore the exact original positions
+       and remove every Overdrive class.
+    */
 
     pips.forEach(
         (
             pip,
-            i
+            index
         ) => {
 
             pip.classList.remove(
@@ -1981,13 +2393,21 @@ async function overdrive() {
 
 
             pip.style.left =
-                originalPositions[i].x
+                originalPositions[index].x
                 + "%";
 
 
             pip.style.top =
-                originalPositions[i].y
+                originalPositions[index].y
                 + "%";
+
+
+            pip.style.background =
+                originalStates[index].background;
+
+
+            pip.style.boxShadow =
+                originalStates[index].boxShadow;
 
 
             pip.style.transform =
@@ -1997,9 +2417,18 @@ async function overdrive() {
     );
 
 
+    die.classList.remove(
+        "overdrive-active"
+    );
+
+
     /*
-       Force the browser to finish the
-       visual reset before continuing.
+       Force a repaint.
+
+       This makes sure the browser
+       immediately accepts the restored
+       positions before normal animation
+       resumes.
     */
 
     void die.offsetWidth;
@@ -2009,11 +2438,42 @@ async function overdrive() {
         150
     );
 
+
+    overdriveRunning =
+        false;
+
+
+    testOverdriveButton.disabled =
+        false;
+
 }
 
 
 /* =========================================
-   RAPID FACE SEQUENCE
+   TEST OVERDRIVE BUTTON
+========================================= */
+
+testOverdriveButton.addEventListener(
+    "click",
+    async event => {
+
+        event.stopPropagation();
+
+
+        /*
+           The button always tests Overdrive,
+           regardless of whether random
+           Overdrive is enabled.
+        */
+
+        await overdrive();
+
+    }
+);
+
+
+/* =========================================
+   RAPID SEQUENCE
 ========================================= */
 
 async function rapidSequence() {
@@ -2026,8 +2486,8 @@ async function rapidSequence() {
 
 
     for(
-        let i=0;
-        i<count;
+        let i = 0;
+        i < count;
         i++
     ) {
 
@@ -2083,13 +2543,15 @@ async function rapidSequence() {
 async function runEvent() {
 
     /*
-       Overdrive only happens if
-       the user has allowed it.
+       Random Overdrive.
+
+       Toggle controls whether this
+       can happen automatically.
     */
 
     if(
         overdriveToggle.checked &&
-        chance(.04)
+        chance(.10)
     ) {
 
         await overdrive();
@@ -2100,8 +2562,7 @@ async function runEvent() {
 
 
     /*
-       Zipper is more likely when
-       six pips are visible.
+       Zipper.
     */
 
     if(
@@ -2115,6 +2576,10 @@ async function runEvent() {
 
     }
 
+
+    /*
+       Single color change.
+    */
 
     if(
         chance(.08)
@@ -2130,7 +2595,7 @@ async function runEvent() {
     const event =
         randomInt(
             1,
-            25
+            20
         );
 
 
@@ -2289,11 +2754,13 @@ async function initialize() {
 
     die.innerHTML = "";
 
-    currentFace = 5;
+    currentFace =
+        5;
 
 
     for(
-        const position of faces[5]
+        const position
+        of faces[5]
     ) {
 
         const pip =
@@ -2323,7 +2790,7 @@ async function initialize() {
 
 
 /* =========================================
-   MAIN INFINITE LOOP
+   SAFE INFINITE LOOP
 ========================================= */
 
 async function run() {
@@ -2337,19 +2804,14 @@ async function run() {
 
 
     /*
-       This is intentionally infinite.
+       This is an intentional infinite loop.
 
-       It is implemented as an async loop
-       rather than recursive function calls,
-       so it does NOT build up a call stack
-       or cause recursive memory problems.
+       It is safe because it uses await
+       between iterations and is not
+       recursive.
     */
 
-
     while(true) {
-
-        busy = true;
-
 
         try {
 
@@ -2367,7 +2829,8 @@ async function run() {
 
 
             /*
-               Guaranteed safe recovery.
+               Recovery to a valid
+               dice face.
             */
 
             const safeFace =
@@ -2408,21 +2871,12 @@ async function run() {
         }
 
 
-        /*
-           Small pause between effects.
-
-           Speed slider controls this too.
-        */
-
         await wait(
             randomInt(
                 180,
                 380
             )
         );
-
-
-        busy = false;
 
     }
 
